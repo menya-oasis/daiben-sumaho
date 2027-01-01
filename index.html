@@ -50,6 +50,16 @@ input[type=range]{display:block;width:100%;height:44px;accent-color:var(--btn)}
 .note{font-size:14px;margin:14px 0 0}
 @media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-block:40px}#text{font-size:46px;height:340px}#text.long{font-size:32px}}
 </style>
+<meta name="theme-color" content="#f4593c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="代弁スマホ">
+<style>
+main{padding-top:max(18px,env(safe-area-inset-top,0px))}
+#install{display:block;width:100%;margin-top:30px;font-weight:800}
+#install[hidden],#howto[hidden]{display:none}
+</style>
 </head>
 <body>
 <main>
@@ -85,6 +95,10 @@ input[type=range]{display:block;width:100%;height:44px;accent-color:var(--btn)}
 <p class="note">声は、お使いの端末やブラウザの日本語読み上げ音声です。種類によっては通信が必要です。ひとことと設定は、このブラウザに残ります。</p>
 <p class="note">セリフ集は、日曜劇場『VIVANT』のドラムのセリフです。個人が作った非公式のページで、番組とは関係ありません。</p>
 </section>
+</div>
+<div>
+<button id="install" type="button">ホーム画面に追加</button>
+<p class="note" id="howto" role="status" hidden></p>
 </div>
 </main>
 <script>
@@ -162,6 +176,20 @@ $('chime').onchange=e=>{st.chime=e.target.checked;save()};
 ['rate','pitch'].forEach(k=>{$(k).oninput=e=>{st[k]=+e.target.value;save();drawVoice()}});
 $('text').value=st.text;$('chime').checked=st.chime;fit();drawPhrases();drawHist();drawVoice();loadVoices();save();
 if(ok)S.addEventListener?.('voiceschanged',loadVoices);else msg(NG);
+}
+</script>
+<script>
+{
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const b=document.getElementById('install'),h=document.getElementById('howto');let ev=null;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+addEventListener('appinstalled',()=>{b.hidden=true;h.hidden=true});
+b.onclick=async()=>{
+  if(ev){const e=ev;ev=null;e.prompt();return}
+  h.hidden=false;
+  h.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safariの共有ボタンから「ホーム画面に追加」を選んでください。':'Chromeの右上の「︙」から「ホーム画面に追加」か「アプリをインストール」を選んでください。';
+};
 }
 </script>
 </body>
