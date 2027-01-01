@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>代弁スマホ</title>
+<meta name="description" content="打った文やセリフを端末の日本語音声で読み上げる、代わりに話すためのスマホ用ページ。大きな吹き出しに文を入れて「話す」を押すほか、セリフ集とよく使うひとことはワンタップで話せる。声の種類、速さ、高さ、合図音を調整でき、ひとことの追加と削除、履歴からの話し直しもできる。朱色の画面に白い吹き出し。テキスト読み上げ、TTS、サウンドボード、音声代弁アプリ。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4593c,#3b120c);--ink:light-dark(#210d08,#ffe9e2);--bub:light-dark(#ffffff,#ffe9e2);--chip:light-dark(#ffd8cc,#66251b);--btn:light-dark(#210d08,#ff7a5e);--btnink:light-dark(#ffffff,#210d08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding-block:18px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font-size:20px;font-weight:800;line-height:1.2;margin:0 0 12px}
+h2{font-size:20px;font-weight:800;line-height:1.2;margin:0}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;background:var(--chip)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bubble{position:relative;background:var(--bub);color:#210d08;border-radius:30px;padding:20px 20px 14px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-25px;width:44px;height:26px;margin-left:-22px;background:var(--bub);clip-path:polygon(0 0,100% 0,50% 100%)}
+#text{display:block;width:100%;height:clamp(180px,32vh,300px);border:0;padding:0;background:none;resize:none;font-size:34px;font-weight:800;line-height:1.35;outline:0}
+#text.long{font-size:25px}
+.bubble:focus-within{box-shadow:0 0 0 4px var(--ink)}
+.under{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.under button{background:#ffd8cc;color:#210d08;flex:none}
+#msg{font-size:14px;line-height:1.4}
+.phone{margin:38px auto 0;max-width:420px;background:var(--btn);color:var(--btnink);border-radius:34px;padding:14px}
+.slot{width:76px;height:7px;border-radius:9px;background:var(--btnink);opacity:.45;margin:0 auto 12px}
+#go{display:block;width:100%;min-height:84px;border-radius:22px;background:#fff;color:#210d08;font-size:30px;font-weight:800}
+#go.on{background:#ffb29f}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.chips,.row{display:flex;flex-wrap:wrap;gap:9px}
+.chips button{font-weight:800;font-size:17px;text-align:start;overflow-wrap:anywhere}
+.del button{background:var(--btn);color:var(--btnink)}
+.lines{display:grid;gap:9px}
+.lines button{display:block;width:100%;text-align:start;padding:10px 16px;font-weight:800;font-size:18px;line-height:1.4}
+.lines small{display:block;font-size:13px;font-weight:500}
+.row{margin-top:10px}
+section+section{margin-top:30px}
+label{display:block;margin-top:16px;font-weight:800}
+label output{float:inline-end;font-weight:500}
+select{display:block;width:100%;min-height:46px;margin-top:6px;border:0;border-radius:14px;padding:8px 12px;background:var(--chip)}
+input[type=range]{display:block;width:100%;height:44px;accent-color:var(--btn)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}
+.check input{width:24px;height:24px;accent-color:var(--btn)}
+[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.note{font-size:14px;margin:14px 0 0}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-block:40px}#text{font-size:46px;height:340px}#text.long{font-size:32px}}
+</style>
+</head>
+<body>
+<main>
+<div>
+<h1>代弁スマホ</h1>
+<div class="bubble">
+<textarea id="text" aria-label="話す文" placeholder="話したいことを打つ" enterkeyhint="send" maxlength="600"></textarea>
+<div class="under"><span id="msg" role="status">Enterでも話せます</span><button id="clear" type="button">消す</button></div>
+</div>
+<div class="phone"><div class="slot"></div><button id="go" type="button">話す</button></div>
+</div>
+<div>
+<section>
+<div class="head"><h2>セリフ集</h2></div>
+<div class="lines" id="serifs"></div>
+</section>
+<section>
+<div class="head"><h2>ひとこと</h2><button id="edit" type="button" aria-pressed="false">整理</button></div>
+<div class="chips" id="phrases"></div>
+<div class="row"><button id="add" type="button">上の文を追加</button><button id="undo" type="button" hidden>元に戻す</button></div>
+</section>
+<section id="histbox" hidden>
+<div class="head"><h2>さっき話した文</h2><button id="histclear" type="button">履歴を消す</button></div>
+<div class="chips" id="hist"></div>
+</section>
+<section>
+<h2>声</h2>
+<div class="row" id="presets"></div>
+<label for="voice">声の種類<select id="voice"></select></label>
+<label for="rate">速さ<output id="rateo"></output><input id="rate" type="range" min="0.6" max="1.6" step="0.05"></label>
+<label for="pitch">高さ<output id="pitcho"></output><input id="pitch" type="range" min="0.5" max="2" step="0.05"></label>
+<label class="check" for="chime"><input id="chime" type="checkbox">話す前に合図音を鳴らす</label>
+<p class="note">声は、お使いの端末やブラウザの日本語読み上げ音声です。種類によっては通信が必要です。ひとことと設定は、このブラウザに残ります。</p>
+<p class="note">セリフ集は、日曜劇場『VIVANT』のドラムのセリフです。個人が作った非公式のページで、番組とは関係ありません。</p>
+</section>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='daiben-sumaho-1';
+const S=window.speechSynthesis,ok=!!(S&&window.SpeechSynthesisUtterance);
+const serifs=[['自己紹介','私はドラムです。よろしくね。'],['危機の警告','超キケン！ 超キケン！'],['驚き','超びっくり！ 超びっくり！'],['制止・ツッコミ','ダメよ、ダメダメ'],['報告・返答','了解したよ。野崎さん。'],['作戦の提案','車での強行突破、それしかないね。'],['再会','乃木さん、約束通り、ニッポンに来ました。また会えてめっちゃ嬉しい、めっちゃ嬉しい。'],['残量の報告','野崎さん、ガソリン15リットルぐらいしか残ってないよ。100キロ走ったらおしまいね！'],['こっそり注意','シャンパン飲まないで'],['説得','野崎さんとちゃんと話さないと、ご飯食べられないよ'],['信頼','僕は野崎さんを信じてるよ'],['味方','世界中の人が野崎さんの敵になっても僕は味方するよ'],['次の一手','こうなったらベキに聞くしかないね、直にね'],['ジャミーンの危機','ジャミーン、超危険、超危険なのよ'],['話の終わり','これで僕の話はおしまいよ。']];
+const st={text:'はじめまして。今日はスマホが代わりに話すよ。',rate:1.05,pitch:1.25,voice:'',chime:true,hist:[],
+phrases:['はい','いいえ','ありがとう','ちょっと待って','こっちだよ','任せて','危ないよ、下がって','もう一回言って','お腹がすいたよ','ラーメンが食べたいよ']};
+const presets=[['淡々',1.05,1.25],['高めでゆっくり',.85,1.6],['低めで落ち着き',.95,.75]];
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(st.v!==4){st.rate=1.05;st.pitch=1.25}
+st.v=4;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const msg=t=>{$('msg').textContent=t};
+let run=0,on=false,keep=[],voices=[],editing=false,last=null,ac=null;
+
+const setOn=v=>{on=v;$('go').textContent=v?'止める':'話す';$('go').classList.toggle('on',v)};
+const stop=t=>{run++;if(ok)S.cancel();setOn(false);msg(t)};
+const fit=()=>$('text').classList.toggle('long',$('text').value.length>36);
+const chime=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  [[784,0],[1175,.11]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)})}catch(e){}};
+const NG='ここでは声を出せません。Chromeで開いてください';
+
+function speak(raw){
+  const t=raw.trim();
+  if(!t){msg('先に文を入れてください');return}
+  if(!ok){msg(NG);return}
+  S.cancel();const id=++run;let started=false;
+  setOn(true);msg('話しています');
+  st.hist=[t,...st.hist.filter(x=>x!==t)].slice(0,8);save();drawHist();
+  const parts=t.length<120?[t]:t.match(/[^。！？!?\n]+[。！？!?]*/g)||[t],v=voices.find(x=>x.voiceURI===st.voice);
+  if(st.chime)chime();
+  setTimeout(()=>{
+    if(id!==run)return;
+    keep=parts.map((p,i)=>{const u=new SpeechSynthesisUtterance(p.replace('直にね','じかにね'));u.lang='ja-JP';if(v)u.voice=v;u.rate=+st.rate;u.pitch=+st.pitch;
+      u.onstart=()=>{started=true};
+      u.onend=()=>{if(id===run&&i===parts.length-1){setOn(false);msg('話し終わりました')}};
+      u.onerror=e=>{if(id===run&&e.error!=='canceled'&&e.error!=='interrupted')stop('声が出ませんでした。Chromeで開いて試してください')};
+      return u});
+    keep.forEach(u=>S.speak(u));
+    setTimeout(()=>{if(id===run&&!started)stop('声が出ません。音量を確認するか、Chromeで開いてください')},5000);
+  },st.chime?330:60);
+}
+const say=t=>{$('text').value=t;st.text=t;fit();speak(t)};
+const chips=(box,list,fn)=>{box.replaceChildren(...list.map((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(fn.pre||'')+t;b.onclick=()=>fn(t,i);return b}))};
+function drawPhrases(){
+  const f=(t,i)=>{if(!editing){say(t);return}last=[t,i];st.phrases.splice(i,1);save();$('undo').hidden=false;drawPhrases()};
+  f.pre=editing?'× ':'';chips($('phrases'),st.phrases,f);$('phrases').classList.toggle('del',editing);
+  $('edit').textContent=editing?'完了':'整理';$('edit').setAttribute('aria-pressed',editing);
+}
+function drawHist(){$('histbox').hidden=!st.hist.length;chips($('hist'),st.hist,t=>say(t))}
+function drawVoice(){
+  $('rate').value=st.rate;$('pitch').value=st.pitch;$('rateo').textContent=(+st.rate).toFixed(2)+'倍';$('pitcho').textContent=(+st.pitch).toFixed(2);
+  $('presets').replaceChildren(...presets.map(([n,r,p])=>{const b=document.createElement('button');b.type='button';b.textContent=n;
+    b.setAttribute('aria-pressed',+st.rate===r&&+st.pitch===p);b.onclick=()=>{st.rate=r;st.pitch=p;save();drawVoice();speak($('text').value)};return b}));
+}
+function loadVoices(){
+  voices=ok?S.getVoices().filter(v=>/^ja/i.test(v.lang)):[];
+  $('voice').replaceChildren(new Option('端末の標準の声',''),...voices.map((v,i)=>new Option('声'+(i+1)+' '+v.name,v.voiceURI)));
+  $('voice').value=voices.some(v=>v.voiceURI===st.voice)?st.voice:'';
+}
+$('serifs').replaceChildren(...serifs.map(([k,t])=>{const b=document.createElement('button'),s=document.createElement('small');b.type='button';s.textContent=k;b.append(s,t);b.onclick=()=>say(t);return b}));
+$('go').onclick=()=>on?stop('止めました'):speak($('text').value);
+$('text').oninput=()=>{st.text=$('text').value;fit();save()};
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();speak($('text').value)}};
+$('clear').onclick=()=>{stop('');$('text').value='';st.text='';fit();save();$('text').focus({preventScroll:true})};
+$('edit').onclick=()=>{editing=!editing;if(!editing)$('undo').hidden=true;drawPhrases()};
+$('undo').onclick=()=>{if(last){st.phrases.splice(last[1],0,last[0]);last=null;save();drawPhrases()}$('undo').hidden=true};
+$('add').onclick=()=>{const t=$('text').value.trim();if(!t){msg('先に文を入れてください');return}if(!st.phrases.includes(t)){st.phrases.push(t);save();drawPhrases()}msg('ひとことに入れました')};
+$('histclear').onclick=()=>{st.hist=[];save();drawHist()};
+$('voice').onchange=e=>{st.voice=e.target.value;save();speak($('text').value)};
+$('chime').onchange=e=>{st.chime=e.target.checked;save()};
+['rate','pitch'].forEach(k=>{$(k).oninput=e=>{st[k]=+e.target.value;save();drawVoice()}});
+$('text').value=st.text;$('chime').checked=st.chime;fit();drawPhrases();drawHist();drawVoice();loadVoices();save();
+if(ok)S.addEventListener?.('voiceschanged',loadVoices);else msg(NG);
+}
+</script>
+</body>
+</html>
