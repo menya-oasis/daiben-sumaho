@@ -91,6 +91,7 @@ main{padding-top:max(18px,env(safe-area-inset-top,0px))}
 <label for="voice">声の種類<select id="voice"></select></label>
 <label for="rate">速さ<output id="rateo"></output><input id="rate" type="range" min="0.6" max="1.6" step="0.05"></label>
 <label for="pitch">高さ<output id="pitcho"></output><input id="pitch" type="range" min="0.5" max="2" step="0.05"></label>
+<div class="row"><button id="reset" type="button">声を初期設定に戻す</button></div>
 <label class="check" for="chime"><input id="chime" type="checkbox">話す前に合図音を鳴らす</label>
 <p class="note">声は、お使いの端末やブラウザの日本語読み上げ音声です。種類によっては通信が必要です。ひとことと設定は、このブラウザに残ります。</p>
 <p class="note">セリフ集は、日曜劇場『VIVANT』のドラムのセリフです。個人が作った非公式のページで、番組とは関係ありません。</p>
@@ -172,6 +173,7 @@ $('undo').onclick=()=>{if(last){st.phrases.splice(last[1],0,last[0]);last=null;s
 $('add').onclick=()=>{const t=$('text').value.trim();if(!t){msg('先に文を入れてください');return}if(!st.phrases.includes(t)){st.phrases.push(t);save();drawPhrases()}msg('ひとことに入れました')};
 $('histclear').onclick=()=>{st.hist=[];save();drawHist()};
 $('voice').onchange=e=>{st.voice=e.target.value;save();speak($('text').value)};
+$('reset').onclick=()=>{stop('声を初期設定に戻しました');st.voice='';st.rate=1.05;st.pitch=1.25;save();$('voice').value='';drawVoice();$('reset').textContent='戻しました';setTimeout(()=>{$('reset').textContent='声を初期設定に戻す'},1500)};
 $('chime').onchange=e=>{st.chime=e.target.checked;save()};
 ['rate','pitch'].forEach(k=>{$(k).oninput=e=>{st[k]=+e.target.value;save();drawVoice()}});
 $('text').value=st.text;$('chime').checked=st.chime;fit();drawPhrases();drawHist();drawVoice();loadVoices();save();
